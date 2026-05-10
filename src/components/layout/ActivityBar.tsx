@@ -1,5 +1,6 @@
 import { useState, useRef, forwardRef } from 'react';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
+import { useTerminalStore } from '@/stores/terminalStore';
 
 interface ActivityBarProps {
   activePanel: 'explorer' | 'search' | 'git' | null;
@@ -34,6 +35,12 @@ const icons = {
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
     </svg>
   ),
+  terminal: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="4 17 10 11 4 5" />
+      <line x1="12" y1="19" x2="20" y2="19" />
+    </svg>
+  ),
   settings: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="3" />
@@ -45,6 +52,8 @@ const icons = {
 export function ActivityBar({ activePanel, chatVisible, onTogglePanel, onToggleChat }: ActivityBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLButtonElement>(null);
+  const terminalVisible = useTerminalStore((s) => s.terminalVisible);
+  const toggleTerminal = useTerminalStore((s) => s.toggleTerminal);
 
   return (
     <div
@@ -89,6 +98,12 @@ export function ActivityBar({ activePanel, chatVisible, onTogglePanel, onToggleC
           active={chatVisible}
           onClick={onToggleChat}
           tooltip="Claude Chat"
+        />
+        <ActivityItem
+          icon={icons.terminal}
+          active={terminalVisible}
+          onClick={toggleTerminal}
+          tooltip="Terminal"
         />
         <ActivityItem
           ref={settingsRef}

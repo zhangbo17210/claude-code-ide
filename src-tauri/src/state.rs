@@ -1,4 +1,7 @@
+use portable_pty::{Child as PtyChild, MasterPty};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::io::Write;
 use std::sync::Mutex;
 use tokio::process::Child;
 
@@ -67,6 +70,24 @@ impl AppState {
             claude_process: Mutex::new(None),
             current_session_id: Mutex::new(None),
             workspace_path: Mutex::new(None),
+        }
+    }
+}
+
+pub struct TerminalInstance {
+    pub writer: Box<dyn Write + Send>,
+    pub child: Box<dyn PtyChild + Send>,
+    pub master: Box<dyn MasterPty + Send>,
+}
+
+pub struct TerminalState {
+    pub terminals: Mutex<HashMap<String, TerminalInstance>>,
+}
+
+impl TerminalState {
+    pub fn new() -> Self {
+        Self {
+            terminals: Mutex::new(HashMap::new()),
         }
     }
 }

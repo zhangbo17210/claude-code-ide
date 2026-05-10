@@ -2,7 +2,7 @@ mod claude;
 mod commands;
 mod state;
 
-use state::AppState;
+use state::{AppState, TerminalState};
 use std::sync::Arc;
 use tauri::Manager;
 use tauri::window::Color;
@@ -10,12 +10,14 @@ use tauri::window::Color;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app_state = Arc::new(AppState::new());
+    let terminal_state = Arc::new(TerminalState::new());
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_shell::init())
         .manage(app_state)
+        .manage(terminal_state)
         .setup(|app| {
             let window = app.get_webview_window("main").unwrap();
             window
@@ -49,6 +51,11 @@ pub fn run() {
             commands::git::git_branches,
             commands::git::git_checkout,
             commands::git::git_create_branch,
+            commands::terminal::terminal_spawn,
+            commands::terminal::terminal_write,
+            commands::terminal::terminal_resize,
+            commands::terminal::terminal_kill,
+            commands::terminal::terminal_kill_all,
             commands::window::set_window_bg,
             commands::workspace::open_workspace,
             commands::workspace::get_workspace_info,

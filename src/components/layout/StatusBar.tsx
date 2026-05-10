@@ -1,9 +1,12 @@
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { useChatStore } from '@/stores/chatStore';
+import { useTerminalStore } from '@/stores/terminalStore';
 
 export function StatusBar() {
   const workspace = useWorkspaceStore((s) => s.workspace);
   const isStreaming = useChatStore((s) => s.isStreaming);
+  const terminalVisible = useTerminalStore((s) => s.terminalVisible);
+  const toggleTerminal = useTerminalStore((s) => s.toggleTerminal);
 
   return (
     <div
@@ -58,6 +61,22 @@ export function StatusBar() {
             Claude is thinking
           </span>
         )}
+        <span
+          onClick={toggleTerminal}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            cursor: 'pointer',
+            color: terminalVisible ? 'var(--text-primary)' : 'var(--text-muted)',
+          }}
+        >
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          Terminal
+        </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />

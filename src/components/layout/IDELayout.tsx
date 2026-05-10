@@ -8,15 +8,21 @@ import { EditorTabs } from '@/components/editor/EditorTabs';
 import { CodeEditor } from '@/components/editor/CodeEditor';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { GitPanel } from '@/components/git/GitPanel';
+import { TerminalPanel } from '@/components/terminal/TerminalPanel';
+import { useTerminalStore } from '@/stores/terminalStore';
 
 export function IDELayout() {
   const [sidebarWidth, setSidebarWidth] = useState(250);
   const [chatWidth, setChatWidth] = useState(400);
+  const [terminalHeight, setTerminalHeight] = useState(200);
   const [activePanel, setActivePanel] = useState<'explorer' | 'search' | 'git' | null>('explorer');
   const [chatVisible, setChatVisible] = useState(true);
-  const isDraggingRef = useRef<'sidebar' | 'chat' | null>(null);
+  const terminalVisible = useTerminalStore((s) => s.terminalVisible);
+  const isDraggingRef = useRef<'sidebar' | 'chat' | 'terminal' | null>(null);
   const startXRef = useRef(0);
+  const startYRef = useRef(0);
   const startWidthRef = useRef(0);
+  const startHeightRef = useRef(0);
 
   const handleTogglePanel = useCallback((panel: 'explorer' | 'search' | 'git') => {
     setActivePanel((prev) => (prev === panel ? null : panel));
@@ -29,10 +35,12 @@ export function IDELayout() {
   const sidebarVisible = activePanel !== null;
 
   const handleMouseDown = useCallback(
-    (panel: 'sidebar' | 'chat') => (e: React.MouseEvent) => {
+    (panel: 'sidebar' | 'chat' | 'terminal') => (e: React.MouseEvent) => {
       isDraggingRef.current = panel;
       startXRef.current = e.clientX;
+      startYRef.current = e.clientY;
       startWidthRef.current = panel === 'sidebar' ? sidebarWidth : chatWidth;
+      startHeightRef.current = terminalHeight;
 
       const handleMouseMove = (e: MouseEvent) => {
         if (!isDraggingRef.current) return;
@@ -41,10 +49,14 @@ export function IDELayout() {
           const delta = e.clientX - startXRef.current;
           const newWidth = Math.max(150, Math.min(500, startWidthRef.current + delta));
           setSidebarWidth(newWidth);
-        } else {
+        } else if (isDraggingRef.current === 'chat') {
           const delta = startXRef.current - e.clientX;
           const newWidth = Math.max(250, Math.min(800, startWidthRef.current + delta));
           setChatWidth(newWidth);
+        } else if (isDraggingRef.current === 'terminal') {
+          const delta = startYRef.current - e.clientY;
+          const newHeight = Math.max(100, Math.min(500, startHeightRef.current + delta));
+          setTerminalHeight(newHeight);
         }
       };
 
@@ -58,10 +70,10 @@ export function IDELayout() {
 
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
-      document.body.style.cursor = 'col-resize';
+      document.body.style.cursor = panel === 'terminal' ? 'row-resize' : 'col-resize';
       document.body.style.userSelect = 'none';
     },
-    [sidebarWidth, chatWidth]
+    [sidebarWidth, chatWidth, terminalHeight]
   );
 
   return (
@@ -123,7 +135,31 @@ export function IDELayout() {
           }}
         >
           <EditorTabs />
-          <CodeEditor />
+          <div style={{ flex: 1, overflow: 'hidden', minHeight: 0 }}>
+            <CodeEditor />
+          </div>
+          {/* Terminal panel */}
+          {terminalVisible && (
+            <>
+              <div
+                onMouseDown={handleMouseDown('terminal')}
+                style={{
+                  height: '2px',
+                  cursor: 'row-resize',
+                  backgroundColor: 'var(--border-primary)',
+                  flexShrink: 0,
+                  transition: 'background-color var(--transition-fast)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--accent-primary)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--border-primary)';
+                }}
+              />
+              <TerminalPanel height={terminalHeight} />
+            </>
+          )}
         </div>
 
         {/* Chat resize handle */}
