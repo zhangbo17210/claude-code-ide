@@ -2,6 +2,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { useChatStore } from '@/stores/chatStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
+import { useProviderStore } from '@/stores/providerStore';
 import { claudeSendMessageStream, claudeAbort } from '@/lib/claude-client';
 import { ChatMessage, ClaudeStreamEvent, ToolUseInfo } from '@/types/claude';
 
@@ -21,11 +22,13 @@ export function useClaude() {
     finalizeStreamMessage,
   } = useChatStore();
 
+  const getActiveEnvVars = useProviderStore((s) => s.getActiveEnvVars);
+  const getActiveModelString = useProviderStore((s) => s.getActiveModelString);
+
   const workspace = useWorkspaceStore((s) => s.workspace);
   const listenerRef = useRef<(() => void) | null>(null);
   const currentToolUseIdRef = useRef<string | null>(null);
 
-  // Set up event listener
   useEffect(() => {
     const setupListener = async () => {
       const unlisten = await listen<ClaudeStreamEvent>(
@@ -98,12 +101,10 @@ export function useClaude() {
         }
 
         case 'assistant': {
-          // Complete assistant message received
           break;
         }
 
         case 'user': {
-          // User message (tool results)
           const msg = event.message as { content?: Array<{ type: string; tool_use_id?: string; content?: string; is_error?: boolean }> };
           if (msg?.content && Array.isArray(msg.content)) {
             for (const block of msg.content) {
@@ -147,7 +148,6 @@ export function useClaude() {
     async (text: string) => {
       if (!workspace || isStreaming) return;
 
-      // Add user message
       const userMessage: ChatMessage = {
         id: `user-${Date.now()}`,
         role: 'user',
@@ -158,10 +158,11 @@ export function useClaude() {
       setStreaming(true);
 
       try {
-        await claudeSendMessageStream(text, workspace.path, sessionId || undefined);
+        const modelString = getActiveModelString();
+        const envVars = getActiveEnvVars();
+        await claudeSendMessageStream(text, workspace.path, sessionId || undefined, modelString, envVars);
       } catch (err) {
         console.error('Failed to send message:', err);
-        // Add error message
         const errorMessage: ChatMessage = {
           id: `error-${Date.now()}`,
           role: 'assistant',
@@ -172,7 +173,7 @@ export function useClaude() {
         setStreaming(false);
       }
     },
-    [workspace, isStreaming, sessionId, addMessage, setStreaming]
+    [workspace, isStreaming, sessionId, addMessage, setStreaming, getActiveEnvVars, getActiveModelString]
   );
 
   const abort = useCallback(async () => {

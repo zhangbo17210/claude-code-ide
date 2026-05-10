@@ -5,8 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Claude Code IDE</title>
+    <script>
+      (function() {
+        var t = localStorage.getItem('claude-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var bg = { dark: '#0a0a0a', light: '#ffffff', 'high-contrast': '#000000' };
+        document.body.style.backgroundColor = bg[t] || '#0a0a0a';
+      })();
+    </script>
   </head>
-  <body style="background-color: #0a0a0a;">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,5 +1,4 @@
 {
-  "$schema": "https://raw.githubusercontent.com/nicholasgasior/tauri/tauri-v2/crates/tauri-utils/schema.json",
   "productName": "Claude Code IDE",
   "version": "0.1.0",
   "identifier": "com.claude.ide",
@@ -17,7 +16,7 @@
         "height": 900,
         "minWidth": 800,
         "minHeight": 600,
-        "decorations": false,
+        "decorations": true,
         "transparent": false,
         "visible": true
       }

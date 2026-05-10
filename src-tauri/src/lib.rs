@@ -4,6 +4,8 @@ mod state;
 
 use state::AppState;
 use std::sync::Arc;
+use tauri::Manager;
+use tauri::window::Color;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -14,6 +16,16 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_shell::init())
         .manage(app_state)
+        .setup(|app| {
+            let window = app.get_webview_window("main").unwrap();
+            window
+                .set_title_bar_style(tauri::TitleBarStyle::Transparent)
+                .unwrap();
+            window
+                .set_background_color(Some(Color(10, 10, 10, 255)))
+                .unwrap();
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::claude::claude_send_message,
             commands::claude::claude_send_message_stream,
@@ -23,6 +35,21 @@ pub fn run() {
             commands::fs::write_file,
             commands::fs::list_directory,
             commands::fs::watch_directory,
+            commands::fs::search_files,
+            commands::fs::search_content,
+            commands::git::git_status,
+            commands::git::git_diff,
+            commands::git::git_log,
+            commands::git::git_commit,
+            commands::git::git_stage,
+            commands::git::git_unstage,
+            commands::git::git_discard,
+            commands::git::git_push,
+            commands::git::git_pull,
+            commands::git::git_branches,
+            commands::git::git_checkout,
+            commands::git::git_create_branch,
+            commands::window::set_window_bg,
             commands::workspace::open_workspace,
             commands::workspace::get_workspace_info,
         ])

@@ -1,10 +1,12 @@
 import { useRef, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
 import { useEditorStore } from '@/stores/editorStore';
+import { useThemeStore } from '@/stores/themeStore';
 import { writeFile } from '@/lib/fs-client';
 
 export function CodeEditor() {
   const { tabs, activeTabPath, updateContent, markDirty } = useEditorStore();
+  const theme = useThemeStore((s) => s.theme);
   const editorRef = useRef<unknown>(null);
 
   const activeTab = tabs.find((t) => t.path === activeTabPath);
@@ -127,7 +129,7 @@ export function CodeEditor() {
         height="100%"
         language={activeTab.language}
         value={activeTab.content}
-        theme="vs-dark"
+        theme={theme === 'light' ? 'vs' : 'vs-dark'}
         onChange={(value) => {
           if (value !== undefined) {
             updateContent(activeTab.path, value);

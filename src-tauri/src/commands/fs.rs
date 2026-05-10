@@ -1,4 +1,4 @@
-use crate::state::FileEntry;
+use crate::state::{FileEntry, SearchResult};
 use std::path::Path;
 use tauri::{AppHandle, Emitter};
 
@@ -107,4 +107,162 @@ pub async fn watch_directory(path: String, app_handle: AppHandle) -> Result<(), 
     std::mem::forget(watcher);
 
     Ok(())
+}
+
+const IGNORE_DIRS: &[&str] = &[
+    "node_modules",
+    "target",
+    ".git",
+    "dist",
+    ".next",
+    "__pycache__",
+    ".DS_Store",
+];
+
+fn should_skip_dir(name: &str) -> bool {
+    name.starts_with('.') || IGNORE_DIRS.contains(&name)
+}
+
+#[tauri::command]
+pub async fn search_files(
+    workspace_path: String,
+    query: String,
+    max_results: Option<usize>,
+) -> Result<Vec<FileEntry>, String> {
+    let max = max_results.unwrap_or(50);
+    let query_lower = query.to_lowercase();
+    let mut results = Vec::new();
+
+    let mut dirs_to_visit = vec![workspace_path.clone()];
+
+    while let Some(dir_path) = dirs_to_visit.pop() {
+        let mut dir = match tokio::fs::read_dir(&dir_path).await {
+            Ok(d) => d,
+            Err(_) => continue,
+        };
+
+        while let Some(entry) = dir
+            .next_entry()
+            .await
+            .map_err(|e| format!("Failed to read entry: {}", e))?
+        {
+            if results.len() >= max {
+                return Ok(results);
+            }
+
+            let file_name = entry.file_name().to_string_lossy().to_string();
+
+            if should_skip_dir(&file_name) {
+                continue;
+            }
+
+            let metadata = match entry.metadata().await {
+                Ok(m) => m,
+                Err(_) => continue,
+            };
+
+            let is_dir = metadata.is_dir();
+
+            if is_dir {
+                dirs_to_visit.push(entry.path().to_string_lossy().to_string());
+            }
+
+            if file_name.to_lowercase().contains(&query_lower) {
+                results.push(FileEntry {
+                    name: file_name,
+                    path: entry.path().to_string_lossy().to_string(),
+                    is_dir,
+                    size: metadata.len(),
+                });
+            }
+        }
+    }
+
+    Ok(results)
+}
+
+#[tauri::command]
+pub async fn search_content(
+    workspace_path: String,
+    query: String,
+    max_results: Option<usize>,
+) -> Result<Vec<SearchResult>, String> {
+    let max = max_results.unwrap_or(100);
+    let query_lower = query.to_lowercase();
+    let mut results = Vec::new();
+
+    let mut dirs_to_visit = vec![workspace_path.clone()];
+
+    while let Some(dir_path) = dirs_to_visit.pop() {
+        let mut dir = match tokio::fs::read_dir(&dir_path).await {
+            Ok(d) => d,
+            Err(_) => continue,
+        };
+
+        while let Some(entry) = dir
+            .next_entry()
+            .await
+            .map_err(|e| format!("Failed to read entry: {}", e))?
+        {
+            if results.len() >= max {
+                return Ok(results);
+            }
+
+            let file_name = entry.file_name().to_string_lossy().to_string();
+
+            if should_skip_dir(&file_name) {
+                continue;
+            }
+
+            let metadata = match entry.metadata().await {
+                Ok(m) => m,
+                Err(_) => continue,
+            };
+
+            if metadata.is_dir() {
+                dirs_to_visit.push(entry.path().to_string_lossy().to_string());
+                continue;
+            }
+
+            // Skip large files
+            if metadata.len() > 1_000_000 {
+                continue;
+            }
+
+            // Skip binary-like extensions
+            let ext = file_name.split('.').last().unwrap_or("");
+            if matches!(
+                ext,
+                "png" | "jpg" | "jpeg" | "gif" | "ico" | "svg" | "woff" | "woff2"
+                    | "ttf" | "eot" | "mp3" | "mp4" | "avi" | "mov" | "zip" | "tar"
+                    | "gz" | "exe" | "dll" | "so" | "dylib" | "bin" | "pdf"
+                    | "lock" | "wasm"
+            ) {
+                continue;
+            }
+
+            let content = match tokio::fs::read_to_string(entry.path()).await {
+                Ok(c) => c,
+                Err(_) => continue,
+            };
+
+            let file_path = entry.path().to_string_lossy().to_string();
+
+            for (line_idx, line) in content.lines().enumerate() {
+                if results.len() >= max {
+                    return Ok(results);
+                }
+                if line.to_lowercase().contains(&query_lower) {
+                    results.push(SearchResult {
+                        path: file_path.clone(),
+                        name: file_name.clone(),
+                        line_number: (line_idx + 1) as u32,
+                        line_text: line.trim().to_string(),
+                    });
+                }
+            }
+        }
+    }
+
+    Ok(results)
 }

@@ -18,11 +18,41 @@ pub struct FileEntry {
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct SearchResult {
+    pub path: String,
+    pub name: String,
+    pub line_number: u32,
+    pub line_text: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct WorkspaceInfo {
     pub name: String,
     pub path: String,
     pub git_branch: Option<String>,
     pub has_claude_md: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct GitFileStatus {
+    pub path: String,
+    pub status: String,
+    pub staged: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct GitCommit {
+    pub hash: String,
+    pub author: String,
+    pub date: String,
+    pub message: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct GitBranch {
+    pub name: String,
+    pub is_current: bool,
+    pub is_remote: bool,
 }
 
 pub struct AppState {

@@ -1,3 +1,6 @@
+import { useState, useRef, forwardRef } from 'react';
+import { ThemeSelector } from '@/components/settings/ThemeSelector';
+
 interface ActivityBarProps {
   activePanel: 'explorer' | 'search' | 'git' | null;
   chatVisible: boolean;
@@ -40,6 +43,9 @@ const icons = {
 };
 
 export function ActivityBar({ activePanel, chatVisible, onTogglePanel, onToggleChat }: ActivityBarProps) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsRef = useRef<HTMLButtonElement>(null);
+
   return (
     <div
       style={{
@@ -85,12 +91,19 @@ export function ActivityBar({ activePanel, chatVisible, onTogglePanel, onToggleC
           tooltip="Claude Chat"
         />
         <ActivityItem
+          ref={settingsRef}
           icon={icons.settings}
-          active={false}
-          onClick={() => {}}
+          active={settingsOpen}
+          onClick={() => setSettingsOpen((prev) => !prev)}
           tooltip="Settings"
         />
       </div>
+
+      <ThemeSelector
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        anchorRef={settingsRef}
+      />
     </div>
   );
 }
@@ -102,48 +115,51 @@ interface ActivityItemProps {
   tooltip: string;
 }
 
-function ActivityItem({ icon, active, onClick, tooltip }: ActivityItemProps) {
-  return (
-    <button
-      onClick={onClick}
-      title={tooltip}
-      style={{
-        width: '44px',
-        height: '44px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'transparent',
-        border: 'none',
-        cursor: 'pointer',
-        color: active ? 'var(--text-primary)' : 'var(--text-muted)',
-        position: 'relative',
-        transition: 'color var(--transition-fast)',
-        borderRadius: '6px',
-      }}
-      onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.color = 'var(--text-secondary)';
-        e.currentTarget.style.backgroundColor = 'var(--activity-bar-hover)';
-      }}
-      onMouseLeave={(e) => {
-        if (!active) e.currentTarget.style.color = 'var(--text-muted)';
-        e.currentTarget.style.backgroundColor = 'transparent';
-      }}
-    >
-      {active && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: '8px',
-            bottom: '8px',
-            width: '2px',
-            backgroundColor: 'var(--activity-bar-active)',
-            borderRadius: '0 2px 2px 0',
-          }}
-        />
-      )}
-      {icon}
-    </button>
-  );
-}
+const ActivityItem = forwardRef<HTMLButtonElement, ActivityItemProps>(
+  ({ icon, active, onClick, tooltip }, ref) => {
+    return (
+      <button
+        ref={ref}
+        onClick={onClick}
+        title={tooltip}
+        style={{
+          width: '44px',
+          height: '44px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'transparent',
+          border: 'none',
+          cursor: 'pointer',
+          color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+          position: 'relative',
+          transition: 'color var(--transition-fast)',
+          borderRadius: '6px',
+        }}
+        onMouseEnter={(e) => {
+          if (!active) e.currentTarget.style.color = 'var(--text-secondary)';
+          e.currentTarget.style.backgroundColor = 'var(--activity-bar-hover)';
+        }}
+        onMouseLeave={(e) => {
+          if (!active) e.currentTarget.style.color = 'var(--text-muted)';
+          e.currentTarget.style.backgroundColor = 'transparent';
+        }}
+      >
+        {active && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: '8px',
+              bottom: '8px',
+              width: '2px',
+              backgroundColor: 'var(--activity-bar-active)',
+              borderRadius: '0 2px 2px 0',
+            }}
+          />
+        )}
+        {icon}
+      </button>
+    );
+  }
+);

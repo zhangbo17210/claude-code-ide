@@ -20,3 +20,10 @@ export interface FileEntry {
   is_dir: boolean;
   size: number;
 }
+
+export interface SearchResult {
+  path: string;
+  name: string;
+  line_number: number;
+  line_text: string;
+}

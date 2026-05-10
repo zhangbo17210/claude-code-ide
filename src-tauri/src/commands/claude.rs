@@ -1,5 +1,6 @@
 use crate::state::{AppState, ClaudeStatus};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, State};
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -11,6 +12,8 @@ pub async fn claude_send_message(
     message: String,
     workspace_path: String,
     session_id: Option<String>,
+    model: Option<String>,
+    env_vars: Option<HashMap<String, String>>,
 ) -> Result<String, String> {
     let mut cmd = Command::new("claude");
     cmd.arg("-p")
@@ -23,6 +26,14 @@ pub async fn claude_send_message(
 
     if let Some(sid) = &session_id {
         cmd.arg("--resume").arg(sid);
+    }
+    if let Some(m) = &model {
+        cmd.arg("--model").arg(m);
+    }
+    if let Some(vars) = &env_vars {
+        for (key, value) in vars {
+            cmd.env(key, value);
+        }
     }
 
     let output = cmd
@@ -46,6 +57,8 @@ pub async fn claude_send_message_stream(
     message: String,
     workspace_path: String,
     session_id: Option<String>,
+    model: Option<String>,
+    env_vars: Option<HashMap<String, String>>,
 ) -> Result<String, String> {
     let mut cmd = Command::new("claude");
     cmd.arg("-p")
@@ -61,6 +74,14 @@ pub async fn claude_send_message_stream(
 
     if let Some(sid) = &session_id {
         cmd.arg("--resume").arg(sid);
+    }
+    if let Some(m) = &model {
+        cmd.arg("--model").arg(m);
+    }
+    if let Some(vars) = &env_vars {
+        for (key, value) in vars {
+            cmd.env(key, value);
+        }
     }
 
     let mut child = cmd

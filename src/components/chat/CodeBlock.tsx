@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Highlight, themes } from 'prism-react-renderer';
 import { useEditorStore, detectLanguage } from '@/stores/editorStore';
+import { useThemeStore } from '@/stores/themeStore';
 
 interface CodeBlockProps {
   code: string;
@@ -11,6 +12,7 @@ interface CodeBlockProps {
 export function CodeBlock({ code, language, filename }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const applyFromChat = useEditorStore((s) => s.applyFromChat);
+  const theme = useThemeStore((s) => s.theme);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
@@ -135,7 +137,7 @@ export function CodeBlock({ code, language, filename }: CodeBlockProps) {
       </div>
 
       {/* Code */}
-      <Highlight theme={themes.vsDark} code={code.trim()} language={lang as never}>
+      <Highlight theme={theme === 'light' ? themes.vsLight : themes.vsDark} code={code.trim()} language={lang as never}>
         {({ tokens, getLineProps, getTokenProps }) => (
           <pre
             style={{

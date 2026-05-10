@@ -1,6 +1,7 @@
 import { useChatStore } from '@/stores/chatStore';
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
+import { ProviderSelector } from './ProviderSelector';
 
 interface ChatPanelProps {
   width: number;
@@ -61,6 +62,10 @@ export function ChatPanel({ width }: ChatPanelProps) {
           >
             Claude
           </span>
+
+          {/* Provider + Model selector */}
+          <ProviderSelector />
+
           {sessionId && (
             <span
               style={{

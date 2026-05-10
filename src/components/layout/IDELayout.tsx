@@ -3,9 +3,11 @@ import { ActivityBar } from './ActivityBar';
 import { Sidebar } from './Sidebar';
 import { StatusBar } from './StatusBar';
 import { FileExplorer } from '@/components/explorer/FileExplorer';
+import { SearchPanel } from '@/components/search/SearchPanel';
 import { EditorTabs } from '@/components/editor/EditorTabs';
 import { CodeEditor } from '@/components/editor/CodeEditor';
 import { ChatPanel } from '@/components/chat/ChatPanel';
+import { GitPanel } from '@/components/git/GitPanel';
 
 export function IDELayout() {
   const [sidebarWidth, setSidebarWidth] = useState(250);
@@ -72,29 +74,6 @@ export function IDELayout() {
         overflow: 'hidden',
       }}
     >
-      {/* Custom title bar */}
-      <div
-        data-tauri-drag-region
-        style={{
-          height: '32px',
-          minHeight: '32px',
-          backgroundColor: 'var(--activity-bar-bg)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <span
-          style={{
-            fontSize: '11px',
-            color: 'var(--text-muted)',
-            userSelect: 'none',
-          }}
-        >
-          Claude Code IDE
-        </span>
-      </div>
-
       {/* Main content area */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         {/* Activity Bar */}
@@ -110,16 +89,8 @@ export function IDELayout() {
           <>
             <Sidebar width={sidebarWidth}>
               {activePanel === 'explorer' && <FileExplorer />}
-              {activePanel === 'search' && (
-                <div style={{ padding: '12px', color: 'var(--text-muted)', fontSize: '12px' }}>
-                  Search panel coming soon
-                </div>
-              )}
-              {activePanel === 'git' && (
-                <div style={{ padding: '12px', color: 'var(--text-muted)', fontSize: '12px' }}>
-                  Git panel coming soon
-                </div>
-              )}
+              {activePanel === 'search' && <SearchPanel />}
+              {activePanel === 'git' && <GitPanel />}
             </Sidebar>
             {/* Sidebar resize handle */}
             <div
