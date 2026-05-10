@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nicholasgasior/tauri/tauri-v2/crates/tauri-utils/schema.json",
+  "productName": "Claude Code IDE",
+  "version": "0.1.0",
+  "identifier": "com.claude.ide",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Claude Code IDE",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 800,
+        "minHeight": 600,
+        "decorations": false,
+        "transparent": false,
+        "visible": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  }
+}
